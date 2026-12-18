@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Local PC Agent Bridge",
+  "version": "1.0.0",
+  "description": "Connects Gemini, ChatGPT, and DeepSeek web chats to your local PC, skills, and MCP servers.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.deepseek.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

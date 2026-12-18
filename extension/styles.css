@@ -1,0 +1,72 @@
+#pc-bridge-bar {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 999999;
+  background: #14161a;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  width: 280px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+#pc-bridge-bar .bridge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#pc-bridge-bar .bridge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #f85149;
+  margin-right: 6px;
+}
+
+#pc-bridge-bar .bridge-dot.online {
+  background: #3fb950;
+}
+
+#pc-bridge-bar button {
+  background: #238636;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#pc-bridge-bar button.secondary {
+  background: #30363d;
+}
+
+#pc-bridge-bar button.danger {
+  background: #da3633;
+}
+
+#pc-bridge-bar #bridge-pending {
+  background: #1f242c;
+  border: 1px solid #d29922;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 8px;
+  display: none;
+}
+
+#pc-bridge-bar #bridge-log {
+  color: #8b949e;
+  font-size: 11px;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

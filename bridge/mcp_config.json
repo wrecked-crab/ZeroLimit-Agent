@@ -1,0 +1,20 @@
+{
+  "workspace_root": "",
+  "skill_dirs": [
+    "./skills",
+    "~/.claude/skills",
+    "~/.cursor/skills",
+    "~/.gemini/antigravity/skills"
+  ],
+  "mcpServers": {
+    "rea": {
+      "enabled": true,
+      "command": "rea-agents.cmd",
+      "args": ["mcp"],
+      "env": {
+        "REA_MCP_INPUT_SCHEMA_PROFILE": "compact",
+        "REA_LOG_LEVEL": "silent"
+      }
+    }
+  }
+}
