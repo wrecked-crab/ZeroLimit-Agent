@@ -3,29 +3,628 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroLimit Agent</title>
+  <title>ZeroLimit Agent — Turn Any AI Web Chat Into a Local PC Agent</title>
+  <meta name="description" content="Connect Gemini, ChatGPT, Claude, DeepSeek, and other free AI web chats directly to your local terminal, files, agent skills, and MCP servers." />
   <style>
-    body {
-      margin: 0;
-      padding: 40px 20px;
-      background: #0d1117;
-      color: #e6edf3;
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 720px;
-      margin-inline: auto;
-      line-height: 1.6;
+    :root {
+      --bg: #070a0f;
+      --surface: #0e141d;
+      --surface-2: #151e2b;
+      --border: #202c3d;
+      --border-hover: #334763;
+      --text: #eef3f9;
+      --muted: #8b9bb2;
+      --accent: #3fb950;
+      --accent-glow: rgba(63, 185, 80, 0.22);
+      --accent-hover: #2ea043;
+      --blue: #58a6ff;
     }
-    a { color: #58a6ff; }
-    .ad-box { margin-top: 32px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(63, 185, 80, 0.12), transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 42px 42px, 42px 42px;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 10, 15, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+    }
+    .nav-links a { color: var(--muted); transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #031207;
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: #1a2636;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(63, 185, 80, 0.1);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 5.5vw, 56px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #9fb1c8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Stats Strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 44px 0 12px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* A-ADS Container */
+    .ad-slot {
+      margin: 34px auto;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-label {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 10px;
+      color: #5c6e85;
+    }
+
+    /* Sections */
+    section { padding: 52px 0; }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 700px;
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Platform Pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Setup Steps */
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(63, 185, 80, 0.15);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step h3 { font-size: 16px; }
+    .step p { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+
+    .code-wrap {
+      position: relative;
+    }
+
+    pre {
+      background: #05070b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 72px 13px 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #a5d6ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--border-hover); }
+
+    /* FAQ */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    details p {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: #c9d8eb;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 680px) {
+      .nav-links a:not(.btn) { display: none; }
+      .hero { padding: 56px 0 36px; }
+    }
   </style>
 </head>
 <body>
-  <h1>ZeroLimit Agent</h1>
-  <p>Turn any free AI web chat (Gemini, ChatGPT, Claude, DeepSeek, and more) into a local PC coding agent with terminal, skills, and MCP server access.</p>
-  <p><a href="https://github.com/wrecked-crab/ZeroLimit-Agent">View on GitHub</a></p>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        ZeroLimit Agent
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#setup">Setup</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/wrecked-crab/ZeroLimit-Agent" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 8px 15px;">
+          GitHub Repo
+        </a>
+      </nav>
+    </div>
+  </header>
 
-  <div class="ad-box">
-    <!-- Paste your full A-ADS HTML snippet here after creating the ad unit -->
-  </div>
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Open-Source Local PC Bridge • v2.0</div>
+      <h1>Use Any AI Web Chat as a Local PC Coding Agent</h1>
+      <p>
+        ZeroLimit Agent connects free browser-based AI chats directly to your local terminal, filesystem, agent skills, and MCP servers—no paid API keys or CLI usage caps required.
+      </p>
+      <div class="hero-actions">
+        <a href="https://github.com/wrecked-crab/ZeroLimit-Agent" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          Download on GitHub
+        </a>
+        <a href="#setup" class="btn btn-secondary">
+          Quick Setup Guide
+        </a>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <strong>100% Free</strong>
+          <span>Open-source, no API keys</span>
+        </div>
+        <div class="stat">
+          <strong>14+ AI Chats</strong>
+          <span>Gemini, ChatGPT, Claude &amp; more</span>
+        </div>
+        <div class="stat">
+          <strong>Native MCP</strong>
+          <span>Run any stdio MCP server</span>
+        </div>
+        <div class="stat">
+          <strong>Local Only</strong>
+          <span>Runs on 127.0.0.1:8765</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- A-ADS SLOT 1: Replace the comment below with your exact A-ADS HTML snippet -->
+    <div class="ad-slot" id="ad-slot-top">
+      <span class="ad-label">Sponsored</span>
+      <!-- PASTE YOUR A-ADS HTML SNIPPET HERE -->
+    </div>
+
+    <section id="features">
+      <h2>Built for Real Local Workflows</h2>
+      <p class="section-sub">
+        Pair a lightweight Chrome/Edge extension with a local FastAPI Python bridge so your everyday web chats can inspect repos, run commands, and call MCP tools safely.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>Full Local PC Tools</h3>
+          <p>Run shell commands, read files with line numbers, create or edit code, list directories, and run glob searches straight from your browser chat.</p>
+        </div>
+        <div class="card">
+          <h3>Native MCP Server Host</h3>
+          <p>Connect any standard stdio MCP server (Filesystem, Playwright, GitHub, REA, and more) using the exact same JSON format as Claude Desktop and Cursor.</p>
+        </div>
+        <div class="card">
+          <h3>Cross-Agent Skills</h3>
+          <p>Automatically scans local skill folders from Claude, Cursor, Antigravity, or custom directories and loads <code>SKILL.md</code> instructions on demand.</p>
+        </div>
+        <div class="card">
+          <h3>Per-Chat Isolation</h3>
+          <p>Every chat URL keeps its own active session, approval queue, and execution history so switching tabs or conversations never mixes tool calls.</p>
+        </div>
+        <div class="card">
+          <h3>Manual Approval &amp; Auto Mode</h3>
+          <p>Review every command before it runs on your PC with Run/Deny prompts, or enable Auto-Run for trusted multi-step coding loops.</p>
+        </div>
+        <div class="card">
+          <h3>Zero Cloud Relay</h3>
+          <p>The Python bridge binds strictly to localhost (<code>127.0.0.1</code>). Your files, terminal outputs, and commands never pass through any external server.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms">
+      <h2>Supported AI Chat Websites</h2>
+      <p class="section-sub">
+        Works out of the box across major AI web interfaces with dedicated editor adapters and a universal fallback.
+      </p>
+      <div class="pills">
+        <span class="pill">Google Gemini</span>
+        <span class="pill">Google AI Studio</span>
+        <span class="pill">ChatGPT</span>
+        <span class="pill">Claude</span>
+        <span class="pill">DeepSeek</span>
+        <span class="pill">Grok</span>
+        <span class="pill">Perplexity</span>
+        <span class="pill">Qwen</span>
+        <span class="pill">Kimi</span>
+        <span class="pill">Mistral Le Chat</span>
+        <span class="pill">Poe</span>
+        <span class="pill">OpenRouter</span>
+        <span class="pill">Infinall AI</span>
+        <span class="pill">Microsoft Copilot</span>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>3-Minute Setup Guide</h2>
+      <p class="section-sub">
+        Works on Windows, macOS, and Linux with Python 3.10+ and any Chromium browser (Chrome, Edge, Brave).
+      </p>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <h3>Clone the Repository</h3>
+        </div>
+        <p>Download ZeroLimit Agent from GitHub and move into the bridge folder:</p>
+        <div class="code-wrap">
+          <pre>git clone https://github.com/wrecked-crab/ZeroLimit-Agent.git
+cd ZeroLimit-Agent/bridge</pre>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <h3>Install Dependencies &amp; Start the Local Bridge</h3>
+        </div>
+        <p>Install FastAPI, Uvicorn, and the MCP SDK, then run the local bridge server:</p>
+        <div class="code-wrap">
+          <pre>pip install -r requirements.txt
+python bridge.py</pre>
+          <button class="copy-btn" type="button">Copy</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <h3>Load the Browser Extension</h3>
+        </div>
+        <p>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>), enable <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and select the <code>extension</code> folder.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="step-num">4</span>
+          <h3>Start a Session in Your Chat</h3>
+        </div>
+        <p>Open any supported AI chat website, confirm the status dot in the bottom-right widget is green, and click <strong>Start Session</strong>.</p>
+      </div>
+    </section>
+
+    <!-- A-ADS SLOT 2: Optional second A-ADS unit (delete this div if you only want one) -->
+    <div class="ad-slot" id="ad-slot-mid">
+      <span class="ad-label">Sponsored</span>
+      <!-- PASTE YOUR A-ADS HTML SNIPPET HERE -->
+    </div>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <details>
+        <summary>Is ZeroLimit Agent safe to run on my PC?</summary>
+        <p>Yes. Auto-Run is off by default, so every terminal command, file edit, or MCP tool call pauses for your explicit Run/Deny approval. The local server listens only on <code>127.0.0.1</code> and the full source code is open on GitHub.</p>
+      </details>
+      <details>
+        <summary>How do I connect MCP servers like Filesystem, Playwright, or REA?</summary>
+        <p>Open <code>bridge/mcp_config.json</code>, paste any standard <code>mcpServers</code> block, set <code>"enabled": true</code>, and restart <code>bridge.py</code>. On Windows, use <code>npx.cmd</code> or a globally installed CLI binary.</p>
+      </details>
+      <details>
+        <summary>Does it mix up commands if I switch between chats?</summary>
+        <p>No. Sessions are isolated per chat URL, so starting a session in one conversation will never trigger tool calls in another chat.</p>
+      </details>
+      <details>
+        <summary>Can I turn off the mini sponsor card in the extension?</summary>
+        <p>Yes. Click the ZeroLimit Agent icon in your browser toolbar to open the popup menu and toggle the mini sponsor card off permanently.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 ZeroLimit Agent • Built by wrecked-crab</div>
+      <div class="footer-links">
+        <a href="https://github.com/wrecked-crab/ZeroLimit-Agent" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/wrecked-crab/ZeroLimit-Agent/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.previousElementSibling.innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy"), 1500);
+        } catch {
+          btn.textContent = "Failed";
+        }
+      });
+    });
+  </script>
 </body>
 </html>
