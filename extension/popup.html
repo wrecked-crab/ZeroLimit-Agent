@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tether Bridge</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 300px;
+      padding: 16px;
+      background: #070a10;
+      background-image: radial-gradient(circle at 80% 0%, rgba(0, 245, 160, 0.12), transparent 60%);
+      color: #eef3f9;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #00f5a0, #00d9f5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff4d4d;
+      box-shadow: 0 0 8px rgba(255, 77, 77, 0.6);
+      flex-shrink: 0;
+    }
+    .dot.online {
+      background: #00f5a0;
+      box-shadow: 0 0 10px rgba(0, 245, 160, 0.8);
+    }
+    .ver {
+      font-size: 10px;
+      font-weight: 600;
+      color: #8b9bb2;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    #status-text { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+    .meta {
+      font-size: 11px;
+      color: #8b9bb2;
+      line-height: 1.5;
+      white-space: pre-line;
+      word-break: break-all;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .setting-row + .setting-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .setting-label { font-size: 12px; font-weight: 500; color: #e6edf3; }
+    .setting-sub { font-size: 10px; color: #7a8b9e; display: block; margin-top: 2px; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #1f2937;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: linear-gradient(90deg, #00f5a0, #00d9f5);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+      background: #04120a;
+    }
+    .btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      color: #eef3f9;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover {
+      background: rgba(0, 245, 160, 0.15);
+      border-color: rgba(0, 245, 160, 0.4);
+      color: #00f5a0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="status-dot" class="dot"></span>
+      <span class="brand">TETHER</span>
+    </div>
+    <span class="ver">v1.0</span>
+  </div>
+
+  <div class="card">
+    <div id="status-text">Checking bridge...</div>
+    <div id="status-meta" class="meta">http://127.0.0.1:8765</div>
+  </div>
+
+  <div class="card">
+    <div class="setting-row">
+      <div>
+        <span class="setting-label">Floating Bar</span>
+        <span class="setting-sub">Show Tether controls on AI chats</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-bar" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <span class="setting-label">Mini Sponsor Card</span>
+        <span class="setting-sub">Empty right margin only (opt-out)</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-ads" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <span class="setting-label">Default Auto-Run</span>
+        <span class="setting-sub">Execute tools without approval</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="opt-auto" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <button id="btn-refresh" class="btn">Refresh Bridge Status</button>
+  <script src="popup.js"></script>
+</body>
+</html>

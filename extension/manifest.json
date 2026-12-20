@@ -1,22 +1,79 @@
 {
   "manifest_version": 3,
-  "name": "Local PC Agent Bridge",
+  "name": "Tether — Local AI Bridge",
   "version": "1.0.0",
-  "description": "Connects Gemini, ChatGPT, and DeepSeek web chats to your local PC, skills, and MCP servers.",
-  "permissions": ["storage"],
+  "description": "Tether any AI web chat to your local terminal, skills, and MCP servers with per-chat isolation.",
+  "permissions": ["storage", "tabs"],
   "host_permissions": [
     "http://127.0.0.1:8765/*",
     "http://localhost:8765/*"
   ],
+  "action": {
+    "default_title": "Tether Bridge",
+    "default_popup": "popup.html"
+  },
   "background": {
     "service_worker": "background.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["ad.html"],
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://aistudio.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://grok.com/*",
+        "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://chat.qwen.ai/*",
+        "https://kimi.com/*",
+        "https://www.kimi.com/*",
+        "https://chat.mistral.ai/*",
+        "https://poe.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://copilot.cloud.microsoft/*",
+        "https://meta.ai/*",
+        "https://www.meta.ai/*",
+        "https://openrouter.ai/*",
+        "https://duck.ai/*",
+        "https://you.com/*",
+        "https://infinall.ai/*",
+        "https://app.infinall.ai/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-src https:;"
   },
   "content_scripts": [
     {
       "matches": [
         "https://gemini.google.com/*",
+        "https://aistudio.google.com/*",
         "https://chatgpt.com/*",
-        "https://chat.deepseek.com/*"
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://grok.com/*",
+        "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://chat.qwen.ai/*",
+        "https://kimi.com/*",
+        "https://www.kimi.com/*",
+        "https://chat.mistral.ai/*",
+        "https://poe.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://copilot.cloud.microsoft/*",
+        "https://meta.ai/*",
+        "https://www.meta.ai/*",
+        "https://openrouter.ai/*",
+        "https://duck.ai/*",
+        "https://you.com/*",
+        "https://infinall.ai/*",
+        "https://app.infinall.ai/*"
       ],
       "js": ["content.js"],
       "css": ["styles.css"],

@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List
@@ -21,6 +22,36 @@ except ImportError:
 BASE_DIR = Path(__file__).parent.resolve()
 CONFIG_PATH = BASE_DIR / "mcp_config.json"
 MAX_OUTPUT_CHARS = 8000
+APP_VERSION = "1.0.0"
+
+if os.name == "nt":
+    os.system("")  # Enable ANSI colors in Windows PowerShell/CMD
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+
+def print_tether_banner(skills_count: int = 0, mcp_count: int = 0) -> None:
+    cyan = "\033[96m"
+    green = "\033[92m"
+    dim = "\033[90m"
+    bold = "\033[1m"
+    reset = "\033[0m"
+
+    print(f"""
+{cyan}{bold}  ████████╗███████╗████████╗██╗  ██╗███████╗██████╗
+  ╚══██╔══╝██╔════╝╚══██╔══╝██║  ██║██╔════╝██╔══██╗
+     ██║   █████╗     ██║   ███████║█████╗  ██████╔╝
+     ██║   ██╔══╝     ██║   ██╔══██║██╔══╝  ██╔══██╗
+     ██║   ███████╗   ██║   ██║  ██║███████╗██║  ██║
+     ╚═╝   ╚══════╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝{reset}
+  {dim}Local AI & MCP Bridge  •  v1.0{reset}
+  {green}● Online:{reset}  http://127.0.0.1:8765
+  {cyan}● Loaded:{reset}  {skills_count} Skills  |  {mcp_count} MCP Tools
+""")
 
 
 class ToolRequest(BaseModel):
@@ -143,13 +174,13 @@ async def lifespan(_app: FastAPI):
     state.load_config()
     state.scan_skills()
     await state.connect_mcp_servers()
+    print_tether_banner(len(state.skills), len(state.mcp_tools))
     print(f"[Bridge] Ready. Workspace: {state.workspace_root}")
-    print(f"[Bridge] Loaded {len(state.skills)} skills and {len(state.mcp_tools)} MCP tools.")
     yield
     await state.shutdown()
 
 
-app = FastAPI(title="PC Agent Bridge", lifespan=lifespan)
+app = FastAPI(title="Tether Local Bridge", version=APP_VERSION, lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -297,7 +328,7 @@ async def get_system_prompt():
     servers = ", ".join(sorted(state.mcp_sessions.keys())) or "none"
     fence = "`" * 3
 
-    prompt = f"""You are connected to my local PC via a browser-to-local bridge.
+    prompt = f"""You are connected to my local PC via Tether (browser-to-local bridge).
 Workspace: {state.workspace_root}
 Available: {len(state.skills)} local skills | MCP servers: {servers} ({len(state.mcp_tools)} tools total)
 
@@ -323,7 +354,7 @@ Rules:
 2. Emit only ONE `tool_call` block per message.
 3. When done, reply normally with no `tool_call` block.
 
-Reply with "Bridge connected and ready. What should we work on?" to confirm."""
+Reply with "Tether connected and ready. What should we work on?" to confirm."""
 
     return {"prompt": prompt}
 
